@@ -12,6 +12,10 @@ services:
     container_name: billing-auth
     ports:
       - "4001:4001"
+    env_file:
+      - ./services/auth/.env
+    depends_on:
+      - mongodb
     restart: unless-stopped
 
   billing:
@@ -27,3 +31,15 @@ services:
     ports:
       - "4003:4003"
     restart: unless-stopped
+
+  mongodb:
+    image: mongo:8
+    container_name: billing-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
