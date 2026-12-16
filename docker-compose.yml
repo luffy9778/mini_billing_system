@@ -1,0 +1,29 @@
+services:
+
+  gateway:
+    build: ./services/gateway
+    container_name: billing-gateway
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+
+  auth:
+    build: ./services/auth
+    container_name: billing-auth
+    ports:
+      - "4001:4001"
+    restart: unless-stopped
+
+  billing:
+    build: ./services/billing
+    container_name: billing-service
+    ports:
+      - "4002:4002"
+    restart: unless-stopped
+
+  worker:
+    build: ./services/worker
+    container_name: billing-worker
+    ports:
+      - "4003:4003"
+    restart: unless-stopped
