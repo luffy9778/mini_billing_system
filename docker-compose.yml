@@ -31,6 +31,10 @@ services:
     container_name: billing-service
     ports:
       - "4002:4002"
+    env_file:
+      - ./services/billing/.env
+    depends_on:
+      - mongodb
     restart: unless-stopped
 
   worker:
