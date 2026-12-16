@@ -5,6 +5,14 @@ services:
     container_name: billing-gateway
     ports:
       - "4000:4000"
+    env_file:
+      - ./services/gateway/.env
+    environment:
+      AUTH_SERVICE_URL: http://auth:4001
+      BILLING_SERVICE_URL: http://billing:4002
+    depends_on:
+      - auth
+      - billing
     restart: unless-stopped
 
   auth:
@@ -12,6 +20,10 @@ services:
     container_name: billing-auth
     ports:
       - "4001:4001"
+    env_file:
+      - ./services/auth/.env
+    depends_on:
+      - mongodb
     restart: unless-stopped
 
   billing:
@@ -19,6 +31,10 @@ services:
     container_name: billing-service
     ports:
       - "4002:4002"
+    env_file:
+      - ./services/billing/.env
+    depends_on:
+      - mongodb
     restart: unless-stopped
 
   worker:
@@ -27,3 +43,15 @@ services:
     ports:
       - "4003:4003"
     restart: unless-stopped
+
+  mongodb:
+    image: mongo:8
+    container_name: billing-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
