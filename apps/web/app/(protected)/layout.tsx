@@ -3,11 +3,12 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import CircularProgress from "@mui/material/CircularProgress";
+import { CircularProgress, Box } from "@mui/material";
 
+import ProtectedLayout from "@/components/layout/ProtectedLayout";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-export default function ProtectedLayout({
+export default function ProtectedRouteLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -23,11 +24,11 @@ export default function ProtectedLayout({
 
   if (isLoading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <Box className="flex min-h-screen items-center justify-center">
         <CircularProgress />
-      </div>
+      </Box>
     );
   }
 
-  return <>{children}</>;
+  return <ProtectedLayout>{children}</ProtectedLayout>;
 }
