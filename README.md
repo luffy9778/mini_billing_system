@@ -32,18 +32,18 @@ mini_billing_system/
 ├── services/
 │   ├── gateway/             # API Gateway
 │   ├── auth/                # Authentication service
-│   ├── billing/             # Billing and customer service
+│   ├── billing/             # Customer management service
 │   └── worker/              # Background worker
 │
 ├── docker-compose.yml
 └── README.md
 ```
 
-- **Frontend:** Next.js application.
+- **Frontend:** Next.js application for user interaction and customer management.
 - **API Gateway:** Single entry point for frontend API requests.
 - **Auth Service:** Handles user authentication using JWT.
 - **Billing Service:** Handles customer-related APIs.
-- **Worker:** Background processing service.
+- **Worker:** Separate background processing service.
 
 ## Setup Instructions
 
@@ -52,19 +52,81 @@ mini_billing_system/
 - Node.js 22+
 - npm
 - Docker Desktop
+- Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone <REPOSITORY_URL>
 cd mini_billing_system
 ```
 
-### 2. Start the Backend
+### 2. Configure Environment Variables
 
-Configure the required environment variables in the backend service `.env` files.
+Create the following environment files before starting the application.
 
-From the project root:
+**A. Frontend**
+
+Location: `apps/web/.env.production`
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000/api
+```
+
+This file is used when building the frontend through Docker Compose.
+
+For running the frontend directly with `npm run dev`, create `apps/web/.env.local` with the same API URL.
+
+**B. API Gateway**
+
+Location: `services/gateway/.env`
+
+```env
+NODE_ENV=
+PORT=4000
+
+FRONTEND_URL=http://localhost:3000
+AUTH_SERVICE_URL=http://auth:4001
+BILLING_SERVICE_URL=http://billing:4002
+```
+
+**C. Authentication Service**
+
+Location: `services/auth/.env`
+
+```env
+NODE_ENV=
+PORT=4001
+
+MONGODB_URI=mongodb://mongodb:27017/mini_billing_auth
+
+ACCESS_TOKEN_SECRET=your_access_token_secret
+REFRESH_TOKEN_SECRET=your_refresh_token_secret
+
+ACCESS_TOKEN_EXPIRES_IN=15m
+REFRESH_TOKEN_EXPIRES_IN=7d
+```
+
+**D. Billing Service**
+
+Location: `services/billing/.env`
+
+```env
+NODE_ENV=
+PORT=4002
+
+MONGODB_URI=mongodb://mongodb:27017/mini_billing_billing
+
+ACCESS_TOKEN_SECRET=your_access_token_secret
+```
+
+Use the same access token secret in Auth and Billing. Use a separate refresh token secret.
+
+Replace the example secrets with your own secure values. Never commit actual secrets to GitHub.
+
+### 3. Start the Application
+
+From the project root, run:
 
 ```bash
 docker compose up --build -d
@@ -82,9 +144,12 @@ View service logs:
 docker compose logs -f auth
 docker compose logs -f billing
 docker compose logs -f gateway
+docker compose logs -f web
 ```
 
-### 3. Seed the Test User
+### 4. Seed the Test User
+
+Run:
 
 ```bash
 docker compose exec auth npm run seed
@@ -97,38 +162,39 @@ docker compose exec auth npm run seed
 | Email | `user1@example.com` |
 | Password | `user1@123` |
 
-### 4. Start the Frontend
+### 5. Access the Application
 
-Open a separate terminal:
+Open the frontend:
 
-```bash
-cd apps/web
-npm install
-```
+[http://localhost:3000](http://localhost:3000)
 
-Create `.env.local`:
+API Gateway:
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:4000/api
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-Open http://localhost:3000.
+`http://localhost:4000`
 
 ## Implemented Functionality
 
+### Authentication
 - JWT-based user login.
 - Access and refresh token authentication.
 - HttpOnly refresh token cookie.
 - Automatic access token refresh.
-- API Gateway configuration.
+- Protected frontend routes.
+
+### Customer Management
+- View customer list.
+- Add new customers.
+- View customer details.
+- Edit customer information.
+- Delete customers.
+- Customer API integration through the API Gateway.
+
+### Backend
+- Separate Auth, Billing, and Gateway services.
+- API Gateway for centralized frontend API requests.
 - Customer CRUD APIs.
-- Docker-based backend services.
+- MongoDB integration using Mongoose.
+- Docker-based service deployment.
 
 ## API Usage
 
@@ -158,12 +224,20 @@ http://localhost:4000/api
 | PATCH | `/billing/customers/:id` | Update customer |
 | DELETE | `/billing/customers/:id` | Delete customer |
 
-## Stopping the Backend
+## Stopping the Application
+
+Stop the containers:
 
 ```bash
 docker compose down
 ```
 
----
+MongoDB data is stored in a Docker volume and is retained when containers are stopped or removed.
 
-**Note:** This project is currently under development. Additional billing features and integrations will be added.
+To remove the database volume as well, use:
+
+```bash
+docker compose down -v
+```
+
+**Note:** The project is currently under development.
