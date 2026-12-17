@@ -16,3 +16,7 @@ export const loginUser = async (
 
     return response.data.data;
 };
+
+export const logoutUser = async (): Promise<void> => {
+    await api.post("/auth/logout");
+};
